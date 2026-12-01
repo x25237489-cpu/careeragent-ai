@@ -2,9 +2,9 @@
 
 ## Private approval queue
 
-The scheduled scout can also prepare new matches for the signed-in CareerTrack AI approval centre. It reads a verified profile stored in the private Supabase project, reviews each full job description, and creates CV and cover-letter drafts as `pending_review`. Existing packages are left intact, including approvals and rejections. It never submits an application.
+The private scheduler in the existing CareerTrack Supabase project runs every three hours. It reads a verified profile stored there, reviews each full job description, and creates CV and cover-letter drafts as `pending_review` in the signed-in CareerTrack AI approval centre. Existing packages are left intact, including approvals and rejections. It never submits an application.
 
-To enable this in GitHub Actions, add repository **Actions secrets** `SUPABASE_SECRET_KEY` (a server-only `sb_secret_` key from the CareerTrack Supabase project) and `CAREERAGENT_OWNER_ID` (your Auth user ID). The scheduled workflow skips private preparation until both are configured. Never put either value in a public file, workflow output, or issue. The public scout continues every three hours independently.
+The private scheduler invokes a token-protected Edge Function. Its token is stored in Supabase Vault; only its SHA-256 hash appears in this repository. The public GitHub Actions scout also runs every three hours but contains no private profile, CV, database key, or queue output. `npm run sync-private` is an optional server-side fallback that requires `SUPABASE_SECRET_KEY` and `CAREERAGENT_OWNER_ID` in the process environment; never put those values in a public file or workflow output.
 
 The current approval centre stores the exact package you approve and an audit event. It does not yet execute employer application forms: the official employer submission APIs require employer credentials, and each candidate-facing form requires its own safe submission adapter. Approval alone therefore never claims that an application was sent.
 
