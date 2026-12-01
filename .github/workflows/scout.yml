@@ -6,6 +6,9 @@ on:
 jobs:
   scout:
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      CAREERAGENT_OWNER_ID: ${{ secrets.CAREERAGENT_OWNER_ID }}
     permissions:
       contents: read
     timeout-minutes: 10
@@ -26,4 +29,7 @@ jobs:
           name: job-scout-results
           path: output/latest.json
           retention-days: 7
+      - name: Prepare private review queue
+        if: ${{ env.SUPABASE_SECRET_KEY != '' && env.CAREERAGENT_OWNER_ID != '' }}
+        run: node src/private-sync.mjs
 

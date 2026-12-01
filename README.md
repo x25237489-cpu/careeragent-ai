@@ -1,5 +1,13 @@
 # CareerAgent AI — Job Scout
 
+## Private approval queue
+
+The scheduled scout can also prepare new matches for the signed-in CareerTrack AI approval centre. It reads a verified profile stored in the private Supabase project, reviews each full job description, and creates CV and cover-letter drafts as `pending_review`. Existing packages are left intact, including approvals and rejections. It never submits an application.
+
+To enable this in GitHub Actions, add repository **Actions secrets** `SUPABASE_SECRET_KEY` (a server-only `sb_secret_` key from the CareerTrack Supabase project) and `CAREERAGENT_OWNER_ID` (your Auth user ID). The scheduled workflow skips private preparation until both are configured. Never put either value in a public file, workflow output, or issue. The public scout continues every three hours independently.
+
+The current approval centre stores the exact package you approve and an audit event. It does not yet execute employer application forms: the official employer submission APIs require employer credentials, and each candidate-facing form requires its own safe submission adapter. Approval alone therefore never claims that an application was sent.
+
 **[Open the live Job Scout](https://x25237489-cpu.github.io/careeragent-ai/).** The page checks public employer boards in your browser and displays ranked leads, filters, source health, and explicit unknowns. It does not collect personal details or save results.
 
 Read-only scout for public employer job boards. It checks verified Irish employers through the [Greenhouse Job Board API](https://docs.greenhouse.io/job-board.html), [Lever Postings API](https://github.com/Lever/postings-api), [Ashby public job posting API](https://developers.ashbyhq.com/docs/public-job-posting-api), and [SmartRecruiters Posting API](https://developers.smartrecruiters.com/docs/posting-api). It does not scrape LinkedIn, access Gmail, or submit applications.

@@ -20,6 +20,7 @@ if (process.argv.slice(2).some(arg => !/^--limit=\d+$/.test(arg)) || !Number.isI
   const report = await discover({ includeDescriptions: true });
   if (report.diagnostics.every(d => d.status === 'error')) throw new Error('All public boards failed; no packages created.');
   await mkdir(outputRoot, { recursive: true });
+  await writeFile(join(outputRoot, 'latest-report.json'), JSON.stringify(report, null, 2) + '\n');
   let prepared = 0, skipped = 0;
   const current = [];
   for (const job of report.jobs.slice(0, limit)) {

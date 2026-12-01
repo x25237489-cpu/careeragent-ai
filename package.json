@@ -8,7 +8,8 @@
     "test": "node --test",
     "scout": "node src/cli.mjs",
     "dry-run": "node src/cli.mjs --dry-run",
-    "prepare": "node src/prepare.mjs"
+    "prepare": "node src/prepare.mjs",
+    "sync-private": "node src/private-sync.mjs"
   }
 }
 
