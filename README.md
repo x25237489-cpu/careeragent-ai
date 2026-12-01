@@ -20,8 +20,8 @@ The dry run fetches current public listings and prints candidate leads. It write
 
 - Location must explicitly mention a Republic of Ireland city or Ireland; Belfast and Northern Ireland are excluded.
 - Title must indicate a related area. Senior, lead, head, manager, director, principal, staff, and VP titles are excluded to keep results focused. Roles with stated experience requirements remain visible and are labeled for you to verify; no CV is used to infer eligibility.
-- Confirmed September 2027 starts rank above unknown starts. Within each start-date group, priority order is controls assurance, forensic accounting, AML and financial crime, compliance and KYC, audit and assurance, accounting and finance, business analytics, risk and governance, business operations. An explicit different September start year is excluded.
-- Unstated start date and graduate eligibility are shown as **Unknown — check employer posting**. Unknown start dates are discovery leads, **not confirmed September 2027 openings**. Sponsorship is not assessed or shown in this phase.
+- Graduate and trainee titles rank first, followed by entry level titles. Other related titles are labeled **Level unclear — verify**. Within each group, the priority order is controls assurance, forensic accounting, AML and financial crime, compliance and KYC, audit and assurance, accounting and finance, business analytics, risk and governance, business operations. A confirmed September 2027 start gets a boost; other stated start dates and unknown dates remain visible.
+- Unstated start date and graduate eligibility are shown as **Unknown — check employer posting**. A role with an unknown start date is a discovery lead, not a confirmed September 2027 opening. Sponsorship is not assessed or shown in this phase.
 - Duplicate employer/title/location combinations collapse into one lead. Results link to the original employer posting.
 
 This is a narrow scout, not a complete Irish graduate jobs index. Many large graduate employers use other ATS systems, and a posting can change after a run. Verify details on the employer page before acting. A 2027 intake may not yet be advertised.
