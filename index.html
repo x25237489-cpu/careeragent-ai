@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102e2a">
-  <meta name="description" content="CareerAgent AI Job Scout: public Irish early career openings, ranked for September 2027.">
+  <meta name="description" content="CareerAgent AI Job Scout: public Irish graduate and entry level openings across all start dates.">
   <title>Job Scout · CareerAgent AI</title>
   <style>
     :root{font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#142e2a;background:#f4f6f1}
@@ -27,17 +27,17 @@
     <nav class="nav"><a class="brand" href="./">CareerAgent AI</a><a href="https://github.com/x25237489-cpu/careeragent-ai">View source ↗</a></nav>
     <span class="eyebrow">Public job discovery · Republic of Ireland</span>
     <h1>Find the next<br>right opening.</h1>
-    <p>Accounting, audit, financial crime, compliance and analytics roles ranked for your interests, with <strong>controls assurance first</strong>. Looking ahead to September 2027? We show what employers actually state and flag what they leave unsaid.</p>
+    <p>Graduate trainee and entry level roles across accounting, audit, financial crime, compliance and analytics, with <strong>controls assurance first</strong>. September 2027 is a preference, but other start dates are welcome.</p>
   </div></header>
   <main class="wrap main">
     <section class="panel" aria-label="Search controls">
       <div class="topline"><div><h2>Live Job Scout</h2><p class="muted" id="status" role="status" aria-live="polite">Loading public employer boards…</p></div><button class="refresh" id="refresh" type="button" disabled>Refresh listings</button></div>
       <div class="controls">
         <div class="field"><label for="category">Focus area</label><select id="category"><option value="all">All focus areas</option><option>controls assurance</option><option>forensic accounting</option><option>AML &amp; financial crime</option><option>compliance &amp; KYC</option><option>audit &amp; assurance</option><option>accounting &amp; finance</option><option>business analytics</option><option>risk &amp; governance</option><option>business operations</option></select></div>
-        <div class="field"><label for="start">September 2027 start</label><select id="start"><option value="all">Include unknown start dates</option><option value="confirmed">Confirmed only</option></select></div>
+        <div class="field"><label for="start">Start date</label><select id="start"><option value="all">All starts, including unknown</option><option value="confirmed">Confirmed September 2027 only</option></select></div>
       </div>
     </section>
-    <section aria-label="Job results"><div class="summary"><h2 id="count">Matching roles</h2><span class="pill">Read only</span><span class="pill">Scans every 3 hours</span></div><p class="notice">An unknown start date is a lead to check, not a confirmed September 2027 opening. Always verify eligibility on the employer page.</p><div id="results" class="grid" aria-live="polite"></div></section>
+    <section aria-label="Job results"><div class="summary"><h2 id="count">Matching roles</h2><span class="pill">Read only</span><span class="pill">Scans every 3 hours</span></div><p class="notice">All relevant start dates are shown. Unknown dates and unclear entry level status need checking on the employer posting. Eligibility is never assumed.</p><div id="results" class="grid" aria-live="polite"></div></section>
     <section class="sources" aria-label="Source health"><h2>Employer boards checked</h2><div class="source-list" id="sources"></div></section>
     <p class="fine">Scheduled scans run every three hours; this page also fetches fresh listings when opened or refreshed. It does not collect your details. <a href="https://github.com/x25237489-cpu/careeragent-ai#matching-rules">How matching works</a>.</p>
   </main>
@@ -48,15 +48,15 @@
     function text(tag, value, className) { const el = document.createElement(tag); el.textContent = value; if (className) el.className = className; return el; }
     function render() {
       if (!report) return;
-      const jobs = report.jobs.filter(j => ($('category').value === 'all' || j.category === $('category').value) && ($('start').value !== 'confirmed' || j.startDate.includes('— stated')));
+      const jobs = report.jobs.filter(j => ($('category').value === 'all' || j.category === $('category').value) && ($('start').value !== 'confirmed' || j.targetStart));
       $('count').textContent = `${jobs.length} matching ${jobs.length === 1 ? 'role' : 'roles'}`;
       $('results').replaceChildren();
-      if (!jobs.length) { const empty = text('div', '', 'empty'); empty.append(text('strong', 'No confirmed matches yet.'), text('span', $('start').value === 'confirmed' ? 'Try including unknown start dates, then check those employer postings.' : 'Try another focus area or refresh the boards later.')); $('results').append(empty); }
+      if (!jobs.length) { const empty = text('div', '', 'empty'); empty.append(text('strong', 'No matches in this view.'), text('span', $('start').value === 'confirmed' ? 'Try all start dates to see other openings.' : 'Try another focus area or refresh the boards later.')); $('results').append(empty); }
       for (const j of jobs) {
         const card = text('article', '', 'card');
         const top = text('div', '', 'cardtop'); top.append(text('span', j.company, 'company'), text('span', j.category, 'rank'));
         const details = text('dl', '', 'details');
-        for (const [label, value] of [['Start', j.startDate], ['Eligibility', j.eligibility]]) { const row = document.createElement('div'); row.append(text('dt', label), text('dd', value)); details.append(row); }
+        for (const [label, value] of [['Level', j.careerStage], ['Start', j.startDate], ['Eligibility', j.eligibility]]) { const row = document.createElement('div'); row.append(text('dt', label), text('dd', value)); details.append(row); }
         const link = text('a', 'View employer posting ↗');
         const url = new URL(j.url); if (!['https:'].includes(url.protocol)) continue;
         link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer';
