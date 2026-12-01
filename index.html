@@ -27,19 +27,19 @@
     <nav class="nav"><a class="brand" href="./">CareerAgent AI</a><a href="https://github.com/x25237489-cpu/careeragent-ai">View source ↗</a></nav>
     <span class="eyebrow">Public job discovery · Republic of Ireland</span>
     <h1>Find the next<br>right opening.</h1>
-    <p>Early career roles ranked for your interests, with <strong>controls assurance first</strong>. Looking ahead to September 2027? We show what employers actually state and flag what they leave unsaid.</p>
+    <p>Accounting, audit, financial crime, compliance and analytics roles ranked for your interests, with <strong>controls assurance first</strong>. Looking ahead to September 2027? We show what employers actually state and flag what they leave unsaid.</p>
   </div></header>
   <main class="wrap main">
     <section class="panel" aria-label="Search controls">
       <div class="topline"><div><h2>Live Job Scout</h2><p class="muted" id="status" role="status" aria-live="polite">Loading public employer boards…</p></div><button class="refresh" id="refresh" type="button" disabled>Refresh listings</button></div>
       <div class="controls">
-        <div class="field"><label for="category">Focus area</label><select id="category"><option value="all">All focus areas</option><option>controls assurance</option><option>AML / compliance</option><option>audit</option><option>forensics</option><option>business analytics</option><option>business support</option></select></div>
+        <div class="field"><label for="category">Focus area</label><select id="category"><option value="all">All focus areas</option><option>controls assurance</option><option>forensic accounting</option><option>AML &amp; financial crime</option><option>compliance &amp; KYC</option><option>audit &amp; assurance</option><option>accounting &amp; finance</option><option>business analytics</option><option>risk &amp; governance</option><option>business operations</option></select></div>
         <div class="field"><label for="start">September 2027 start</label><select id="start"><option value="all">Include unknown start dates</option><option value="confirmed">Confirmed only</option></select></div>
       </div>
     </section>
-    <section aria-label="Job results"><div class="summary"><h2 id="count">Matching roles</h2><span class="pill">Read only</span><span class="pill">No applications sent</span></div><p class="notice">An unknown start date is a lead to check, not a confirmed September 2027 opening. Always verify eligibility and sponsorship on the employer page.</p><div id="results" class="grid" aria-live="polite"></div></section>
+    <section aria-label="Job results"><div class="summary"><h2 id="count">Matching roles</h2><span class="pill">Read only</span><span class="pill">Scans every 3 hours</span></div><p class="notice">An unknown start date is a lead to check, not a confirmed September 2027 opening. Always verify eligibility on the employer page.</p><div id="results" class="grid" aria-live="polite"></div></section>
     <section class="sources" aria-label="Source health"><h2>Employer boards checked</h2><div class="source-list" id="sources"></div></section>
-    <p class="fine">Listings come directly from public employer APIs. This page does not collect your details or save results. <a href="https://github.com/x25237489-cpu/careeragent-ai#matching-rules">How matching works</a>.</p>
+    <p class="fine">Scheduled scans run every three hours; this page also fetches fresh listings when opened or refreshed. It does not collect your details. <a href="https://github.com/x25237489-cpu/careeragent-ai#matching-rules">How matching works</a>.</p>
   </main>
   <script type="module">
     import { discover } from './src/scout.mjs';
@@ -56,7 +56,7 @@
         const card = text('article', '', 'card');
         const top = text('div', '', 'cardtop'); top.append(text('span', j.company, 'company'), text('span', j.category, 'rank'));
         const details = text('dl', '', 'details');
-        for (const [label, value] of [['Start', j.startDate], ['Eligibility', j.eligibility], ['Sponsorship', j.sponsorship]]) { const row = document.createElement('div'); row.append(text('dt', label), text('dd', value)); details.append(row); }
+        for (const [label, value] of [['Start', j.startDate], ['Eligibility', j.eligibility]]) { const row = document.createElement('div'); row.append(text('dt', label), text('dd', value)); details.append(row); }
         const link = text('a', 'View employer posting ↗');
         const url = new URL(j.url); if (!['https:'].includes(url.protocol)) continue;
         link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer';
