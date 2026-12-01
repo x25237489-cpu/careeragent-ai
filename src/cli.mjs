@@ -11,7 +11,7 @@ if (invalid.length) {
   else {
     console.log(`Job Scout dry run • target September 2027 • ${result.jobs.length} leads`);
     for (const d of result.diagnostics) console.log(`${d.company}: ${d.status === 'ok' ? `${d.fetched} public postings` : d.error}`);
-    for (const j of result.jobs) console.log(`\n${j.score} ${j.company} — ${j.title}\n${j.location} | ${j.category}\nStart: ${j.startDate}; eligibility: ${j.eligibility}; sponsorship: ${j.sponsorship}\n${j.url}`);
+    for (const j of result.jobs) console.log(`\n${j.score} ${j.company} — ${j.title}\n${j.location} | ${j.category}\nStart: ${j.startDate}; eligibility: ${j.eligibility}\n${j.url}`);
   }
   if (result.diagnostics.every(d => d.status === 'error')) process.exitCode = 1;
 }
