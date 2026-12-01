@@ -20,11 +20,14 @@ test('normalizes and ranks explicit September 2027 controls assurance first', ()
   assert.match(result.eligibility, /^Unknown/);
 });
 
-test('unknowns remain explicit and other start years are excluded', () => {
+test('unknowns remain explicit and other start dates remain visible', () => {
   const unknown = assess(normalize(source, { ...raw, descriptionPlain: 'Interesting work in risk and controls.' }));
   assert.match(unknown.startDate, /^Unknown/);
   assert.match(unknown.eligibility, /^Unknown/);
-  assert.equal(assess(normalize(source, { ...raw, descriptionPlain: 'Start September 2026.' })), null);
+  const other = assess(normalize(source, { ...raw, descriptionPlain: 'Start March 2028.' }));
+  assert.equal(other.startDate, 'March 2028 — stated');
+  assert.equal(other.targetStart, false);
+  assert.equal(other.careerStage, 'Graduate / trainee');
 });
 
 test('excludes Northern Ireland, senior roles, and unrelated roles', () => {
@@ -80,5 +83,15 @@ test('confirmed 2027 starts rank above unknown starts', async () => {
   const sourceJobs = [raw, { ...raw, id: '2', title: 'AML Analyst', jobUrl: 'https://jobs.ashbyhq.com/example/2', descriptionPlain: 'Financial crime work.' }];
   const result = await discover({ sources: [source], fetcher: async () => ({ ok: true, json: async () => ({ jobs: sourceJobs }) }) });
   assert.equal(result.jobs[0].startDate, 'September 2027 — stated');
+});
+
+test('graduate and entry level roles rank ahead of unclear level roles', () => {
+  const base = normalize(source, { ...raw, descriptionPlain: 'Start March 2028.' });
+  const graduate = assess(base);
+  const entry = assess({ ...base, title: 'Junior Controls Assurance Analyst' });
+  const unclear = assess({ ...base, title: 'Controls Assurance Analyst' });
+  assert.ok(graduate.score > entry.score);
+  assert.ok(entry.score > unclear.score);
+  assert.equal(unclear.careerStage, 'Level unclear — verify');
 });
 
