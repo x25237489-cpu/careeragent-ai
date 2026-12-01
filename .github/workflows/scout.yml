@@ -17,7 +17,7 @@ jobs:
       - name: Discover public roles
         run: |
           mkdir -p output
-          npm run scout -- --json > output/latest.json
+          node src/cli.mjs --json > output/latest.json
       - name: Summarise scan
         run: |
           node -e "const r=require('./output/latest.json');const ok=r.diagnostics.filter(x=>x.status==='ok').length;console.log(ok+' boards reached; '+r.jobs.length+' matches');if(ok===0)process.exit(1)"
