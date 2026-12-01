@@ -1,6 +1,4 @@
 import boards from '../config/boards.mjs';
-import { pathToFileURL } from 'node:url';
-import { resolve } from 'node:path';
 
 const UNKNOWN = 'Unknown — check employer posting';
 const PRIORITIES = [
@@ -112,19 +110,4 @@ export async function discover({ sources = boards, fetcher = fetch, target = '20
   return { generatedAt: new Date().toISOString(), target, diagnostics, jobs: deduplicate(found).sort((a, b) => b.score - a.score || a.company.localeCompare(b.company) || a.title.localeCompare(b.title)) };
 }
 
-if (typeof process !== 'undefined' && process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const allowed = new Set(['--dry-run', '--json']);
-  const invalid = process.argv.slice(2).filter(x => !allowed.has(x));
-  if (invalid.length) { console.error(`Unknown option: ${invalid.join(', ')}`); process.exitCode = 2; }
-  else {
-    const result = await discover();
-    if (process.argv.includes('--json')) console.log(JSON.stringify(result, null, 2));
-    else {
-      console.log(`Job Scout dry run • target September 2027 • ${result.jobs.length} leads`);
-      for (const d of result.diagnostics) console.log(`${d.company}: ${d.status === 'ok' ? `${d.fetched} public postings` : d.error}`);
-      for (const j of result.jobs) console.log(`\n${j.score} ${j.company} — ${j.title}\n${j.location} | ${j.category}\nStart: ${j.startDate}; eligibility: ${j.eligibility}; sponsorship: ${j.sponsorship}\n${j.url}`);
-    }
-    if (result.diagnostics.every(d => d.status === 'error')) process.exitCode = 1;
-  }
-}
 
