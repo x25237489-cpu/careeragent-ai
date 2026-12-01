@@ -1,5 +1,7 @@
 # CareerAgent AI — Job Scout
 
+**[Open the live Job Scout](https://x25237489-cpu.github.io/careeragent-ai/).** The page checks public employer boards in your browser and displays ranked leads, filters, source health, and explicit unknowns. It does not collect personal details or save results.
+
 Read-only scout for public employer job boards. It checks verified Irish employers through the [Greenhouse Job Board API](https://docs.greenhouse.io/job-board.html), [Lever Postings API](https://github.com/Lever/postings-api), and [Ashby public job posting API](https://developers.ashbyhq.com/docs/public-job-posting-api). It does not scrape LinkedIn, access Gmail, or submit applications.
 
 ## Run
