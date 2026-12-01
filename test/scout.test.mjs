@@ -36,6 +36,7 @@ test('excludes Northern Ireland, senior roles, and unrelated roles', () => {
   assert.equal(assess({ ...job, title: 'Senior Controls Assurance Analyst' }), null);
   assert.equal(assess({ ...job, title: 'Graduate Fire Engineer' }), null);
   assert.equal(assess({ ...job, title: 'International Payroll Operations' }), null);
+  assert.equal(assess({ ...job, description: 'Requires 8+ years of experience.' }), null);
 });
 
 test('deduplicates across sources and sorts live shaped responses', async () => {
@@ -44,6 +45,9 @@ test('deduplicates across sources and sorts live shaped responses', async () => 
   assert.equal(result.jobs.length, 1);
   assert.equal(result.diagnostics[0].fetched, 2);
   assert.equal(deduplicate([result.jobs[0], result.jobs[0]]).length, 1);
+  const privateReport = await discover({ sources: [source], fetcher: fake, includeDescriptions: true });
+  assert.equal(privateReport.jobs[0].description, 'Start September 2027.');
+  assert.equal('description' in result.jobs[0], false);
 });
 
 test('reports source errors without masking healthy sources', async () => {

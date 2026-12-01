@@ -16,10 +16,22 @@ npm run scout -- --json
 
 The dry run fetches current public listings and prints candidate leads. It writes nothing. `--json` emits the same report as JSON. Each board failure appears in diagnostics; if all boards fail, the command exits unsuccessfully. GitHub Actions runs unit tests on pushes and pull requests. A separate scheduled workflow scans every three hours at minute 17 UTC, and can also be started manually. Its JSON result is retained as a GitHub Actions artifact for seven days. The webpage fetches fresh listings when opened or refreshed; scheduled scans do not send notifications or submit applications. GitHub may delay scheduled runs during high load.
 
+## Private description review and drafts
+
+The optional local `npm run prepare` command reads each discovered job's full public description, extracts stated experience, language, work-rights and graduation-timing requirements, and compares role keywords with verified CV evidence. It prepares a review sheet, a reordered CV draft, a cover-letter draft and a structured assessment for each lead. Unknowns remain questions for a person; this is not a definitive eligibility decision. The drafts are starting points and may need editing before use.
+
+Create `.private/profile.json` locally from your verified CV. That folder is ignored by Git and must never be copied into GitHub. Then run:
+
+```sh
+npm run prepare -- --limit=10
+```
+
+Drafts appear in `.private/packages/`. This command runs on your own computer, not GitHub Actions, and it does not send documents, request approval, fill forms or submit applications. The public website and scheduled scan never receive the private profile. Open the employer posting and review each package before taking any action. Later approval and application execution require a private authenticated service and an explicit approval record.
+
 ## Matching rules
 
 - Location must explicitly mention a Republic of Ireland city or Ireland; Belfast and Northern Ireland are excluded.
-- Title must indicate a related area. Senior, lead, head, manager, director, principal, staff, and VP titles are excluded to keep results focused. Roles with stated experience requirements remain visible and are labeled for you to verify; no CV is used to infer eligibility.
+- Title must indicate a related area. Senior, lead, head, manager, director, principal, staff, and VP titles are excluded to keep results focused. Descriptions stating 3 or more years of experience are excluded; lower stated requirements are labeled for review. Language requirements are flagged. The public scout uses no CV to infer eligibility.
 - Graduate and trainee titles rank first, followed by entry level titles. Other related titles are labeled **Level unclear — verify**. Within each group, the priority order is controls assurance, forensic accounting, AML and financial crime, compliance and KYC, audit and assurance, accounting and finance, business analytics, risk and governance, business operations. A confirmed September 2027 start gets a boost; other stated start dates and unknown dates remain visible.
 - Unstated start date and graduate eligibility are shown as **Unknown — check employer posting**. A role with an unknown start date is a discovery lead, not a confirmed September 2027 opening. Sponsorship is not assessed or shown in this phase.
 - Duplicate employer/title/location combinations collapse into one lead. Results link to the original employer posting.

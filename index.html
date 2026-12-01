@@ -56,7 +56,9 @@
         const card = text('article', '', 'card');
         const top = text('div', '', 'cardtop'); top.append(text('span', j.company, 'company'), text('span', j.category, 'rank'));
         const details = text('dl', '', 'details');
-        for (const [label, value] of [['Level', j.careerStage], ['Start', j.startDate], ['Eligibility', j.eligibility]]) { const row = document.createElement('div'); row.append(text('dt', label), text('dd', value)); details.append(row); }
+        const facts = [['Level', j.careerStage], ['Start', j.startDate], ['Eligibility', j.eligibility]];
+        if (j.requirements?.language) facts.push(['Language', `${j.requirements.language} — verify`]);
+        for (const [label, value] of facts) { const row = document.createElement('div'); row.append(text('dt', label), text('dd', value)); details.append(row); }
         const link = text('a', 'View employer posting ↗');
         const url = new URL(j.url); if (!['https:'].includes(url.protocol)) continue;
         link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer';

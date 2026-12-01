@@ -1,4 +1,5 @@
 import boards from '../config/boards.mjs';
+import { extractRequirements } from './review.mjs';
 
 const UNKNOWN = 'Unknown — check employer posting';
 const PRIORITIES = [
@@ -88,19 +89,20 @@ export function assess(job, target = '2027-09') {
   const selectedStart = starts.find(start => start.key === target) || starts[0];
   const startDate = selectedStart?.label || UNKNOWN;
   const targetStart = starts.some(start => start.key === target);
-  const years = description.match(/(?:must have|at least|minimum of|requires?)\s+(\d+\+?) years? (?:of )?(?:relevant |professional )?experience/i);
-  const eligibility = years
-    ? `Requires ${years[1]} years experience — verify fit`
+  const requirements = extractRequirements(description, title);
+  const careerStage = /graduate|new grad|trainee/i.test(title) ? 'Graduate / trainee'
+    : /entry[ -]?level|junior|assistant|intern/i.test(title) ? 'Entry level'
+      : 'Level unclear — verify';
+  if (requirements.minimumYears !== null && requirements.minimumYears >= 3) return null;
+  const eligibility = requirements.minimumYears !== null
+    ? `Requires ${requirements.minimumYears} years experience — verify fit`
     : /(?:not|ineligible) (?:for )?(?:graduates|students)/i.test(description)
       ? 'Posting excludes graduates — verify fit'
     : /(?:open to|eligible for) (?:all )?graduates|recent graduates (?:are )?(?:welcome|eligible)/i.test(description)
       ? 'Yes — posting welcomes graduates' : UNKNOWN;
-  const careerStage = /graduate|new grad|trainee/i.test(title) ? 'Graduate / trainee'
-    : /entry[ -]?level|junior|assistant|intern/i.test(title) ? 'Entry level'
-      : 'Level unclear — verify';
   const stageScore = careerStage === 'Graduate / trainee' ? 2000 : careerStage === 'Entry level' ? 1000 : 0;
   const score = stageScore + (targetStart ? 250 : 0) + (PRIORITIES.length - PRIORITIES.findIndex(([name]) => name === category[0])) * 100;
-  return { company: job.company, title, location, category: category[0], careerStage, score, startDate, targetStart, eligibility, url: job.url, source: job.source, sourceId: job.sourceId, published: job.published };
+  return { company: job.company, title, location, category: category[0], careerStage, score, startDate, targetStart, eligibility, requirements, url: job.url, source: job.source, sourceId: job.sourceId, published: job.published };
 }
 
 export function deduplicate(jobs) {
@@ -113,7 +115,7 @@ export function deduplicate(jobs) {
   });
 }
 
-export async function discover({ sources = boards, fetcher = fetch, target = '2027-09' } = {}) {
+export async function discover({ sources = boards, fetcher = fetch, target = '2027-09', includeDescriptions = false } = {}) {
   const found = [], diagnostics = [];
   for (const source of sources) {
     try {
@@ -137,7 +139,7 @@ export async function discover({ sources = boards, fetcher = fetch, target = '20
               }
             } catch { /* List data still provides an employer posting and explicit title start. */ }
           }
-          if (match) found.push(match);
+          if (match) found.push(includeDescriptions ? { ...match, description: job.description } : match);
         }
       }
     } catch (error) {

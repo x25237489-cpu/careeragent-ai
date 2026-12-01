@@ -7,7 +7,8 @@
   "scripts": {
     "test": "node --test",
     "scout": "node src/cli.mjs",
-    "dry-run": "node src/cli.mjs --dry-run"
+    "dry-run": "node src/cli.mjs --dry-run",
+    "prepare": "node src/prepare.mjs"
   }
 }
 
