@@ -2,7 +2,7 @@
 
 **[Open the live Job Scout](https://x25237489-cpu.github.io/careeragent-ai/).** The page checks public employer boards in your browser and displays ranked leads, filters, source health, and explicit unknowns. It does not collect personal details or save results.
 
-Read-only scout for public employer job boards. It checks verified Irish employers through the [Greenhouse Job Board API](https://docs.greenhouse.io/job-board.html), [Lever Postings API](https://github.com/Lever/postings-api), and [Ashby public job posting API](https://developers.ashbyhq.com/docs/public-job-posting-api). It does not scrape LinkedIn, access Gmail, or submit applications.
+Read-only scout for public employer job boards. It checks verified Irish employers through the [Greenhouse Job Board API](https://docs.greenhouse.io/job-board.html), [Lever Postings API](https://github.com/Lever/postings-api), [Ashby public job posting API](https://developers.ashbyhq.com/docs/public-job-posting-api), and [SmartRecruiters Posting API](https://developers.smartrecruiters.com/docs/posting-api). It does not scrape LinkedIn, access Gmail, or submit applications.
 
 ## Run
 
@@ -14,21 +14,23 @@ npm run dry-run
 npm run scout -- --json
 ```
 
-The dry run fetches current public listings and prints candidate leads. It writes nothing. `--json` emits the same report as JSON. Each board failure appears in diagnostics; if all boards fail, the command exits unsuccessfully. GitHub Actions runs unit tests on pushes and pull requests; the live dry run is available through the manual workflow trigger.
+The dry run fetches current public listings and prints candidate leads. It writes nothing. `--json` emits the same report as JSON. Each board failure appears in diagnostics; if all boards fail, the command exits unsuccessfully. GitHub Actions runs unit tests on pushes and pull requests. A separate scheduled workflow scans every three hours at minute 17 UTC, and can also be started manually. Its JSON result is retained as a GitHub Actions artifact for seven days. The webpage fetches fresh listings when opened or refreshed; scheduled scans do not send notifications or submit applications. GitHub may delay scheduled runs during high load.
 
 ## Matching rules
 
 - Location must explicitly mention a Republic of Ireland city or Ireland; Belfast and Northern Ireland are excluded.
-- Title must indicate an early career role and one of the requested areas. Senior, lead, head, manager, director, principal, staff, and VP titles are excluded. Generic analyst and associate posts with 3+ years explicitly required are excluded.
-- Priority order: controls assurance, AML/compliance, audit, forensics, business analytics, business support. An explicit September 2027 start gets a ranking boost. An explicit different September start year is excluded.
-- Unstated start date, graduate eligibility, and visa sponsorship are shown as **Unknown — check employer posting**. Unknown start dates are discovery leads, **not confirmed September 2027 openings**. The scorer never invents an eligibility or sponsorship decision.
+- Title must indicate a related area. Senior, lead, head, manager, director, principal, staff, and VP titles are excluded to keep results focused. Roles with stated experience requirements remain visible and are labeled for you to verify; no CV is used to infer eligibility.
+- Confirmed September 2027 starts rank above unknown starts. Within each start-date group, priority order is controls assurance, forensic accounting, AML and financial crime, compliance and KYC, audit and assurance, accounting and finance, business analytics, risk and governance, business operations. An explicit different September start year is excluded.
+- Unstated start date and graduate eligibility are shown as **Unknown — check employer posting**. Unknown start dates are discovery leads, **not confirmed September 2027 openings**. Sponsorship is not assessed or shown in this phase.
 - Duplicate employer/title/location combinations collapse into one lead. Results link to the original employer posting.
 
 This is a narrow scout, not a complete Irish graduate jobs index. Many large graduate employers use other ATS systems, and a posting can change after a run. Verify details on the employer page before acting. A 2027 intake may not yet be advertised.
 
 ## Sources and safety
 
-The initial allowlist in `config/boards.mjs` contains employer-hosted boards verified on 1 December 2026: [Wayflyer](https://jobs.ashbyhq.com/wayflyer), [Protex AI](https://jobs.ashbyhq.com/Protex%20AI), [OpenAI](https://jobs.ashbyhq.com/openai), [Geneva Trading](https://job-boards.greenhouse.io/genevatrading), [Monzo](https://job-boards.greenhouse.io/monzo), and [Penta Group](https://jobs.lever.co/pentagrp). Add a board only after confirming the employer owns it and that its API is public and documented. API calls are GET only and time out after 12 seconds.
+The allowlist in `config/boards.mjs` contains employer-hosted boards checked on 1 December 2026: [Wayflyer](https://jobs.ashbyhq.com/wayflyer), [Protex AI](https://jobs.ashbyhq.com/Protex%20AI), [OpenAI](https://jobs.ashbyhq.com/openai), [LemFi](https://jobs.ashbyhq.com/lemfi), [Kota](https://jobs.ashbyhq.com/Kota), [Geneva Trading](https://job-boards.greenhouse.io/genevatrading), [Monzo](https://job-boards.greenhouse.io/monzo), [Mercury](https://job-boards.greenhouse.io/mercury), [Verve](https://job-boards.greenhouse.io/verve), [S&W](https://jobs.smartrecruiters.com/SWGroup), and [Penta Group](https://jobs.lever.co/pentagrp). Add a board only after confirming the employer owns it and that its API is public and documented. API calls are GET only and time out after 12 seconds.
+
+LinkedIn's documented job APIs are approved recruiting-partner integrations for posting jobs, rather than a general candidate job-search feed. This scout does not automate LinkedIn. Adzuna's search API may be useful for wider Irish coverage later, but it requires a private API credential and a review of its usage terms before integration. No credential belongs in this repository or browser code.
 
 No CV, name, email, personal information, database keys, or credentials belong in this public repository. `.gitignore` excludes local environment files and common CV formats. Public discovered job data is printed to the terminal only. Do not commit generated output.
 
