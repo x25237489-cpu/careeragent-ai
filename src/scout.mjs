@@ -15,6 +15,22 @@ const PRIORITIES = [
 const SENIOR = /\bsenior\b|\bsr\.?\b|\blead\b|\bhead\b|\bdirector\b|\bmanager\b|\bprincipal\b|\bstaff\b|\bvp\b|vice president/i;
 const IRELAND = /\bdublin\b|\bcork\b|\bgalway\b|\blimerick\b|\bwaterford\b|\bkilkenny\b|\bireland\b|\bmaynooth\b/i;
 const EXCLUDED = /northern ireland|\bbelfast\b|\bderry\b/i;
+const MONTHS = { jan: 'January', feb: 'February', mar: 'March', apr: 'April', may: 'May', jun: 'June', jul: 'July', aug: 'August', sep: 'September', oct: 'October', nov: 'November', dec: 'December' };
+
+function statedStarts(title, description) {
+  const month = '(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)';
+  const date = new RegExp(`\\b${month}\\.?\\s+(20\\d{2})\\b`, 'gi');
+  const starts = [];
+  for (const [value, inTitle] of [[title, true], [description, false]]) {
+    for (const match of value.matchAll(date)) {
+      const before = value.slice(Math.max(0, match.index - 45), match.index);
+      if (!inTitle && !/\b(?:start(?:ing)?|commenc(?:e|ing)|intake|join(?:ing)?|begin(?:ning)?|programme|program)\b/i.test(before)) continue;
+      const number = Object.keys(MONTHS).indexOf(match[1].slice(0, 3).toLowerCase()) + 1;
+      starts.push({ key: `${match[2]}-${String(number).padStart(2, '0')}`, label: `${MONTHS[match[1].slice(0, 3).toLowerCase()]} ${match[2]} — stated` });
+    }
+  }
+  return starts;
+}
 
 export function endpoint(source) {
   const board = encodeURIComponent(source.board);
@@ -68,11 +84,10 @@ export function assess(job, target = '2027-09') {
   if (SENIOR.test(title)) return null;
   const category = PRIORITIES.find(([, re]) => re.test(title));
   if (!category) return null;
-  const explicitStarts = [...description.matchAll(/\b(?:start(?:ing)?|commenc(?:e|ing)|intake|join(?:ing)?)\s*(?:date|in|on|from|:)?\s*(?:september|sept|sep)\s+(20\d{2})\b/gi)].map(m => `${m[1]}-09`);
-  const titleStart = title.match(/\b(?:september|sept|sep)\s+(20\d{2})\b/i);
-  if (titleStart) explicitStarts.push(`${titleStart[1]}-09`);
-  if (explicitStarts.length && !explicitStarts.includes(target)) return null;
-  const startDate = explicitStarts.includes(target) ? `September ${target.slice(0, 4)} — stated` : UNKNOWN;
+  const starts = statedStarts(title, description);
+  const selectedStart = starts.find(start => start.key === target) || starts[0];
+  const startDate = selectedStart?.label || UNKNOWN;
+  const targetStart = starts.some(start => start.key === target);
   const years = description.match(/(?:must have|at least|minimum of|requires?)\s+(\d+\+?) years? (?:of )?(?:relevant |professional )?experience/i);
   const eligibility = years
     ? `Requires ${years[1]} years experience — verify fit`
@@ -80,8 +95,12 @@ export function assess(job, target = '2027-09') {
       ? 'Posting excludes graduates — verify fit'
     : /(?:open to|eligible for) (?:all )?graduates|recent graduates (?:are )?(?:welcome|eligible)/i.test(description)
       ? 'Yes — posting welcomes graduates' : UNKNOWN;
-  const score = (startDate !== UNKNOWN ? 1000 : 0) + (PRIORITIES.length - PRIORITIES.findIndex(([name]) => name === category[0])) * 100 + (/graduate|new grad|entry.level|trainee/i.test(title) ? 20 : 0) + 10;
-  return { company: job.company, title, location, category: category[0], score, startDate, eligibility, url: job.url, source: job.source, sourceId: job.sourceId, published: job.published };
+  const careerStage = /graduate|new grad|trainee/i.test(title) ? 'Graduate / trainee'
+    : /entry[ -]?level|junior|assistant|intern/i.test(title) ? 'Entry level'
+      : 'Level unclear — verify';
+  const stageScore = careerStage === 'Graduate / trainee' ? 2000 : careerStage === 'Entry level' ? 1000 : 0;
+  const score = stageScore + (targetStart ? 250 : 0) + (PRIORITIES.length - PRIORITIES.findIndex(([name]) => name === category[0])) * 100;
+  return { company: job.company, title, location, category: category[0], careerStage, score, startDate, targetStart, eligibility, url: job.url, source: job.source, sourceId: job.sourceId, published: job.published };
 }
 
 export function deduplicate(jobs) {
