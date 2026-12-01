@@ -1,0 +1,13 @@
+{
+  "name": "careeragent-ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "scout": "node src/scout.mjs",
+    "dry-run": "node src/scout.mjs --dry-run"
+  }
+}
+
