@@ -1,0 +1,29 @@
+name: Scheduled Job Scout
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Discover public roles
+        run: |
+          mkdir -p output
+          npm run scout -- --json > output/latest.json
+      - name: Summarise scan
+        run: |
+          node -e "const r=require('./output/latest.json');const ok=r.diagnostics.filter(x=>x.status==='ok').length;console.log(ok+' boards reached; '+r.jobs.length+' matches');if(ok===0)process.exit(1)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: job-scout-results
+          path: output/latest.json
+          retention-days: 7
+
