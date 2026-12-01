@@ -6,8 +6,8 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "test": "node --test",
-    "scout": "node src/scout.mjs",
-    "dry-run": "node src/scout.mjs --dry-run"
+    "scout": "node src/cli.mjs",
+    "dry-run": "node src/cli.mjs --dry-run"
   }
 }
 
